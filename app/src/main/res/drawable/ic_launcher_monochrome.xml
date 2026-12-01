@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Underline track -->
+    <path
+        android:pathData="M22.65,63.1 L85.35,63.1 L85.35,64.75 L22.65,64.75 Z"
+        android:fillColor="#FF000000" />
+
+    <!-- Today underline -->
+    <path
+        android:pathData="M47.4,62.25 L60.6,62.25 L60.6,65.55 L47.4,65.55 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Small dots -->
+    <path
+        android:pathData="M25.2,49.6 m-2.53,0 a2.53,2.53 0 1,0 5.06,0 a2.53,2.53 0 1,0 -5.06,0"
+        android:fillColor="#FF808080" />
+    <path
+        android:pathData="M34.0,49.6 m-2.53,0 a2.53,2.53 0 1,0 5.06,0 a2.53,2.53 0 1,0 -5.06,0"
+        android:fillColor="#FF808080" />
+    <path
+        android:pathData="M42.8,49.6 m-2.53,0 a2.53,2.53 0 1,0 5.06,0 a2.53,2.53 0 1,0 -5.06,0"
+        android:fillColor="#FF808080" />
+    <path
+        android:pathData="M65.2,49.6 m-2.53,0 a2.53,2.53 0 1,0 5.06,0 a2.53,2.53 0 1,0 -5.06,0"
+        android:fillColor="#FF808080" />
+    <path
+        android:pathData="M74.0,49.6 m-2.53,0 a2.53,2.53 0 1,0 5.06,0 a2.53,2.53 0 1,0 -5.06,0"
+        android:fillColor="#FF808080" />
+    <path
+        android:pathData="M82.8,49.6 m-2.53,0 a2.53,2.53 0 1,0 5.06,0 a2.53,2.53 0 1,0 -5.06,0"
+        android:fillColor="#FF808080" />
+
+    <!-- Today dot -->
+    <path
+        android:pathData="M54.0,49.6 m-4.95,0 a4.95,4.95 0 1,0 9.9,0 a4.95,4.95 0 1,0 -9.9,0"
+        android:fillColor="#FFFFFFFF" />
+
+</vector>
