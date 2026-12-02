@@ -113,8 +113,7 @@ fun CalendarGridView(
     val month = YearMonth.of(monthData.year, monthData.month)
     val firstDay = month.atDay(1)
     val startOffset = (firstDay.dayOfWeek.value - DayOfWeek.MONDAY.value + 7) % 7
-    val daysInMonth = month.lengthOfMonth()
-    val rows = (startOffset + daysInMonth + 6) / 7
+    val rows = 6  // 항상 6줄 고정
 
     // 전역 안정 슬롯 배정 (월 단위로 한 번만 계산)
     val globalSlots = remember(monthData) {
@@ -168,7 +167,7 @@ fun CalendarGridView(
                 onDayClick = onDayClick,
                 onDayLongClick = onDayLongClick,
                 onAdjacentDayClick = onAdjacentDayClick,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.height(64.dp),
             )
         }
     }
@@ -201,7 +200,7 @@ private fun CalendarRow(
         monthData.events.filter { it.isMultiDay && it.startDate <= rowLastDay && it.endDate >= rowFirstDay }
     } else emptyList()
 
-    val cellH = 56.dp
+    val cellH = 64.dp
 
     Box(modifier = modifier.fillMaxWidth()) {
         // ── 날짜 칸 (하위 레이어) ───────────────────────────────────────────

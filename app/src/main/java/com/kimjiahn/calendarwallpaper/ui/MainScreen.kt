@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -18,6 +18,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
@@ -170,7 +175,8 @@ private fun MainScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .navigationBarsPadding(),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             IconButton(
@@ -215,66 +221,92 @@ private fun MainScreen(
             }
         }
 
+        // 목록 영역 고정 160dp (4줄 × 40dp)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 200.dp)
+                .height(160.dp)
                 .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
+                .clip(RectangleShape),
         ) {
-            if (activeTab == MainTab.EVENTS) {
-                EventListSection(
-                    events = state.selectedDayEvents,
-                    selectedDate = selectedDate,
-                    onEventClick = { detailEvent = it },
-                )
-            } else {
-                TodoListSection(
-                    todos = state.selectedDayTodos,
-                    onToggle = { viewModel.toggleTodo(it) },
-                    onDelete = { item ->
-                        viewModel.deleteTodo(item)
-                        scope.launch {
-                            val result = snackbarHostState.showSnackbar(
-                                message = "삭제됨",
-                                actionLabel = "실행 취소",
-                                duration = SnackbarDuration.Short,
-                            )
-                            if (result == SnackbarResult.ActionPerformed) {
-                                viewModel.undoDelete(item)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (activeTab == MainTab.EVENTS) {
+                    EventListSection(
+                        events = state.selectedDayEvents,
+                        selectedDate = selectedDate,
+                        onEventClick = { detailEvent = it },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    TodoListSection(
+                        todos = state.selectedDayTodos,
+                        onToggle = { viewModel.toggleTodo(it) },
+                        onDelete = { item ->
+                            viewModel.deleteTodo(item)
+                            scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = "삭제됨",
+                                    actionLabel = "실행 취소",
+                                    duration = SnackbarDuration.Short,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    viewModel.undoDelete(item)
+                                }
                             }
-                        }
-                    },
-                )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
-        }
-
-        Text(
-            text = monthName,
-            color = colors.primary,
-            fontSize = 22.sp,
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clickable { viewModel.goToToday() },
-        )
-
-        if (monthData != null) {
-            CalendarGridView(
-                monthData = monthData,
-                selectedDate = selectedDate,
-                activeTab = activeTab,
-                todoCompletionByDate = state.todoCompletionByDate,
-                todoProgressStyle = viewModel.prefs.todoProgressStyle,
-                onDayClick = { viewModel.selectDate(it) },
-                onDayLongClick = { onNavigateToAdd(it, activeTab == MainTab.TODO) },
-                onAdjacentDayClick = { viewModel.goToDate(it) },
-                onSwipeLeft = { viewModel.nextMonth() },
-                onSwipeRight = { viewModel.prevMonth() },
+            // 넘칠 때 하단 페이드
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
+                    .height(40.dp)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                colors.background.copy(alpha = 0f),
+                                colors.background,
+                            ),
+                        ),
+                    ),
             )
+        }
+
+        // 달력 섹션: 셀 절반(32dp) 위로 올림
+        Column(modifier = Modifier.offset(y = (-32).dp)) {
+            Text(
+                text = monthName,
+                color = colors.primary,
+                fontSize = 22.sp,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clickable { viewModel.goToToday() },
+            )
+
+            if (monthData != null) {
+                CalendarGridView(
+                    monthData = monthData,
+                    selectedDate = selectedDate,
+                    activeTab = activeTab,
+                    todoCompletionByDate = state.todoCompletionByDate,
+                    todoProgressStyle = viewModel.prefs.todoProgressStyle,
+                    onDayClick = { viewModel.selectDate(it) },
+                    onDayLongClick = { onNavigateToAdd(it, activeTab == MainTab.TODO) },
+                    onAdjacentDayClick = { viewModel.goToDate(it) },
+                    onSwipeLeft = { viewModel.nextMonth() },
+                    onSwipeRight = { viewModel.prevMonth() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
+                )
+            }
         }
     }  // end Column
 

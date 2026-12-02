@@ -4,9 +4,9 @@
 매일 보는 폰 배경에서 일정을 바로 확인하고 싶어서 만들었다.
 
 <p>
-  <img src="docs/images/01_wallpaper.png" width="200" />
-  <img src="docs/images/02_events.png" width="200" />
-  <img src="docs/images/03_todo.png" width="200" />
+  <img src="docs/images/01_events.png" width="200" />
+  <img src="docs/images/02_todo.png" width="200" />
+  <img src="docs/images/03_wallpaper.png" width="200" />
   <img src="docs/images/04_widget.png" width="200" />
 </p>
 

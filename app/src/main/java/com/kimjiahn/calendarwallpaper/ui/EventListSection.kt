@@ -6,25 +6,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kimjiahn.calendarwallpaper.data.CalendarEvent
 import com.kimjiahn.calendarwallpaper.ui.theme.LocalAppColors
-import com.kimjiahn.calendarwallpaper.ui.theme.toPastelColor
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun EventListSection(
@@ -49,67 +49,76 @@ fun EventListSection(
     }
 
     Column(modifier = modifier) {
+        if (events.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                Text("No events", color = colors.dim, fontSize = 14.sp)
+            }
+            return@Column
+        }
+
         events.forEach { event ->
             val isHighlight = event.id == highlightId
             val isPast = !event.allDay && !event.isMultiDay && event.endMillis <= nowMs
-            val alpha = if (isPast) 0.4f else 1f
-            val titleColor = if (isHighlight) colors.primary else colors.secondary
-            val pastel = remember(event.color) { toPastelColor(event.color) }
+
+            val textColor = when {
+                isPast -> colors.dim
+                isHighlight -> colors.primary
+                else -> colors.secondary
+            }
+
+            val timeLabel = when {
+                event.allDay || event.isMultiDay -> {
+                    if (event.isMultiDay) {
+                        val day = selectedDate.toEpochDay() - event.startDate.toEpochDay() + 1
+                        val total = event.endDate.toEpochDay() - event.startDate.toEpochDay() + 1
+                        "All day ${day}/${total}"
+                    } else "All day"
+                }
+                else -> java.time.Instant.ofEpochMilli(event.startMillis)
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("HH:mm"))
+            }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .alpha(alpha)
-                    .clickable { onEventClick(event) }
-                    .padding(vertical = 6.dp),
+                    .height(40.dp)
+                    .clickable { onEventClick(event) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 색 세로 바
-                Box(
-                    modifier = Modifier
-                        .width(3.dp)
-                        .height(32.dp)
-                        .background(pastel, RoundedCornerShape(2.dp)),
-                )
-                Spacer(Modifier.width(10.dp))
-
-                // 시간 레이블
-                val timeLabel = when {
-                    event.allDay || event.isMultiDay -> {
-                        if (event.isMultiDay) {
-                            val day = selectedDate.toEpochDay() - event.startDate.toEpochDay() + 1
-                            val total = event.endDate.toEpochDay() - event.startDate.toEpochDay() + 1
-                            "All day  ${day}/${total}일차"
-                        } else "All day"
-                    }
-                    else -> {
-                        java.time.Instant.ofEpochMilli(event.startMillis)
-                            .atZone(java.time.ZoneId.systemDefault())
-                            .format(DateTimeFormatter.ofPattern("HH:mm"))
+                // 강조 점 (6dp, 항상 자리 차지)
+                Box(modifier = Modifier.size(6.dp)) {
+                    if (isHighlight) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(colors.primary),
+                        )
                     }
                 }
+                Spacer(Modifier.width(6.dp))
+
+                // 시간 칸 (56dp 고정)
                 Text(
                     text = timeLabel,
-                    color = colors.secondary,
-                    fontSize = 12.sp,
-                    modifier = Modifier.width(72.dp),
+                    color = textColor,
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    modifier = Modifier.width(56.dp),
                 )
+                Spacer(Modifier.width(16.dp))
 
+                // 제목
                 Text(
                     text = event.title,
-                    color = titleColor,
-                    fontSize = 14.sp,
+                    color = textColor,
+                    fontSize = 16.sp,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
             }
-        }
-        if (events.isEmpty()) {
-            Text(
-                "No events",
-                color = colors.dim,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
         }
     }
 }
